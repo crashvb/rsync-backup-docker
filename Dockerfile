@@ -14,7 +14,7 @@ LABEL \
 	org.opencontainers.image.url="https://github.com/crashvb/rsync-backup-docker"
 
 # Install packages, download files ...
-RUN docker-apt-install gnupg && \
+RUN docker-apt-install gnupg logrotate && \
 	apt-add-repo "crashvb-server27nw-jammy" https://ppa.launchpadcontent.net/crashvb/server27nw/ubuntu/ main E8D9DE631E0F371CE47339DE636C33BFCD7D1C4F && \
 	apt-get update && \
 	docker-apt ca-certificates-server27nw iputils-ping netbase openssh-client python3-yaml rsync-backup
