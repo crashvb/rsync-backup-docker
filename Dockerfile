@@ -1,4 +1,4 @@
-FROM crashvb/cron:202612221631@sha256:1f91896ee34aa01a77b330922e6358d37ddd9f5dc7c5d8ceb9680ff955f91750
+FROM crashvb/cron:202612232235@sha256:b92f902dd16f498ca4f9518dd1ec279b10420813951e1fdb7f994a9547c130c9
 ARG org_opencontainers_image_created=undefined
 ARG org_opencontainers_image_revision=undefined
 LABEL \
@@ -14,10 +14,7 @@ LABEL \
 	org.opencontainers.image.url="https://github.com/crashvb/rsync-backup-docker"
 
 # Install packages, download files ...
-RUN docker-apt-install gnupg logrotate && \
-	apt-add-repo "crashvb-server27nw-jammy" https://ppa.launchpadcontent.net/crashvb/server27nw/ubuntu/ main E8D9DE631E0F371CE47339DE636C33BFCD7D1C4F && \
-	apt-get update && \
-	docker-apt ca-certificates-server27nw iputils-ping netbase openssh-client python3-yaml rsync-backup
+RUN docker-apt-install docker-apt iputils-ping logrotate netbase openssh-client python3-yaml rsync-backup
 
 # Configure: rsync-backup
 ENV \
