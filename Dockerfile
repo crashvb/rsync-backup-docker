@@ -14,7 +14,7 @@ LABEL \
 	org.opencontainers.image.url="https://github.com/crashvb/rsync-backup-docker"
 
 # Install packages, download files ...
-RUN docker-apt-install docker-apt iputils-ping logrotate netbase openssh-client python3-yaml rsync-backup
+RUN docker-apt-install iputils-ping logrotate netbase openssh-client python3-yaml rsync-backup
 
 # Configure: rsync-backup
 ENV \
