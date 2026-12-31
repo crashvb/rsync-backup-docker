@@ -1,4 +1,4 @@
-FROM crashvb/cron:202612232235@sha256:b92f902dd16f498ca4f9518dd1ec279b10420813951e1fdb7f994a9547c130c9
+FROM crashvb/cron:202612301814@sha256:e5b48f9cb5959a7b5ee440cda06db0cacccddb54550583bf76fe9d775a5a0d1d
 ARG org_opencontainers_image_created=undefined
 ARG org_opencontainers_image_revision=undefined
 LABEL \

@@ -2,32 +2,34 @@
 
 set -e -o pipefail
 
+: "${EP_RUN:?}" "${EP_SECRETS_ROOT:?}" "${EP_SSH_KEY_TYPE:?}" "${RSYNC_BACKUP_CONFIG:?}" "${RSYNC_BACKUP_DATA:?}"
+
 # Configure: rsync-backup
 if [[ ! -e "${EP_RUN}" ]] ; then
-	log "Configuring $(basename "${0}") for first run ..."
+	logger_info "Configuring $(basename "${0}") for first run ..."
 
 	# Generate ssh keys ...
 	generate_sshkey rsync-backup
 
-	log "Staging ssh keys ..."
+	logger_info "Staging ssh keys ..."
 	install --group=root --mode=0600 --owner=root "${EP_SECRETS_ROOT}/id_${EP_SSH_KEY_TYPE}.rsync-backup" "/root/.ssh/id_${EP_SSH_KEY_TYPE}"
 	install --group=root --mode=0644 --owner=root "${EP_SECRETS_ROOT}/id_${EP_SSH_KEY_TYPE}.rsync-backup.pub" "/root/.ssh/id_${EP_SSH_KEY_TYPE}.pub"
 
 	# Volume initialization
 	if [[ ! -f "${RSYNC_BACKUP_CONFIG}/rsync-backup.yml" ]] ; then
-		log "Initializing data volume ..."
+		logger_info "Initializing data volume ..."
 
 		if [[ "X${RSYNC_BACKUP_YML}" != "X" ]] ; then
-			log "Deploying custom global rsync-backup configuration ..."
+			logger_info "Deploying custom global rsync-backup configuration ..."
 			echo "${RSYNC_BACKUP_YML}" | DOLLAR='$' envsubst > "${RSYNC_BACKUP_CONFIG}/rsync-backup.yml"
 		else
-			log "Deploying global rsync-backup configuration ..."
+			logger_info "Deploying global rsync-backup configuration ..."
 			install --group=root --mode=0644 --owner=root "${RSYNC_BACKUP_CONFIG}/rsync-backup.yml.dist" "${RSYNC_BACKUP_CONFIG}/rsync-backup.yml"
 		fi
 
 		path_ssh_config="${RSYNC_BACKUP_CONFIG}/ssh_config"
 		if [[ ! -e "${path_ssh_config}" ]] ; then
-			log "Generating: ${path_ssh_config} ..."
+			logger_info "Generating: ${path_ssh_config} ..."
 			install --group=root --mode=0644 --owner=root /dev/null "${path_ssh_config}"
 		fi
 		chown root:root "${path_ssh_config}"
@@ -35,19 +37,19 @@ if [[ ! -e "${EP_RUN}" ]] ; then
 
 		path_log=/var/log/rsync-backup.log
 		if [[ ! -e "${path_log}" ]] ; then
-			log "Generating: ${path_log} ..."
+			logger_info "Generating: ${path_log} ..."
 			install --group=root --mode=0640 --owner=root /dev/null "${path_log}"
 		fi
 		chown root:root "${path_log}"
 		chmod 0640 "${path_log}"
 
-		log "Applying ownership and permissions ..."
+		logger_info "Applying ownership and permissions ..."
 		find "${RSYNC_BACKUP_CONFIG}" \( \! -user root -o \! -group root \) -exec chown root:root {} \;
 		# Do not recurse into backup file sets by using 'install' here ...
 		chown root:root "${RSYNC_BACKUP_DATA}"
 		chmod 0700 "${RSYNC_BACKUP_DATA}"
 	else
-		log "Skipping data volume initialization ..."
+		logger_info "Skipping data volume initialization ..."
 	fi
 fi
 
